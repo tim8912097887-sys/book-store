@@ -1,0 +1,197 @@
+﻿@model IEnumerable<Category>
+
+@{
+    ViewData["Title"] = "Categories";
+
+    var categories = Model?.ToList() ?? new List<Category>();
+}
+
+@await Html.PartialAsync("_PageHeader", new PageHeaderViewModel
+{
+    Title = "Categories",
+    Description = "Manage the categories used to organize books in your store.",
+    ActionText = "Create Category",
+    ActionName = "Create",
+    ActionButtonClass = "btn btn-primary"
+})
+
+<div class="card border-0 shadow-sm">
+
+    <div class="card-header bg-light py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 fw-semibold mb-0">
+            Category Records
+        </h2>
+
+        <span class="text-muted small">
+            @categories.Count @(categories.Count == 1 ? "category" : "categories")
+        </span>
+    </div>
+
+    @if (categories.Count == 0)
+    {
+        <div class="text-center py-5 px-3">
+            <h3 class="h5 mb-2">No categories yet</h3>
+
+            <p class="text-muted mb-0">
+                Create a category to start organizing your books.
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col" class="ps-4">Name</th>
+                        <th scope="col" class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var category in categories)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <span class="fw-semibold">
+                                    @category.Name
+                                </span>
+                            </td>
+
+                            <td class="text-end pe-4">
+                                <div class="d-inline-flex gap-2">
+
+                                    <a asp-controller="Categories"
+                                       asp-action="Edit"
+                                       asp-route-id="@category.Id"
+                                       class="btn btn-sm btn-outline-primary">
+                                        Edit
+                                    </a>
+
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#deleteModal"
+                                            data-category-id="@category.Id"
+                                            data-category-name="@category.Name"
+                                            aria-label="Delete @category.Name">
+                                        Delete
+                                    </button>
+
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+
+</div>
+
+
+<!-- Delete Confirmation Modal -->
+
+<div class="modal fade"
+     id="deleteModal"
+     tabindex="-1"
+     aria-labelledby="deleteModalLabel"
+     aria-describedby="deleteModalDescription"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title fw-semibold" id="deleteModalLabel">
+                    Confirm Deletion
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                </button>
+            </div>
+
+            <div class="modal-body">
+
+                <p class="mb-2" id="deleteModalDescription">
+                    Are you sure you want to delete
+                    <strong id="categoryName"></strong>?
+                </p>
+
+                <p class="text-muted small mb-0">
+                    This action cannot be undone.
+                </p>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        data-bs-dismiss="modal">
+                    Cancel
+                </button>
+
+                <form asp-controller="Categories"
+                      asp-action="Delete"
+                      method="post"
+                      id="deleteForm">
+
+                    <input type="hidden"
+                           name="id"
+                           id="deleteCategoryId" />
+
+                    <button type="submit" class="btn btn-danger">
+                        Confirm Delete
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+    <script>
+        const deleteModal = document.getElementById("deleteModal");
+
+        if (deleteModal) {
+            deleteModal.addEventListener("show.bs.modal", event => {
+                const button = event.relatedTarget;
+
+                if (!(button instanceof HTMLElement)) {
+                    return;
+                }
+
+                const categoryIdInput =
+                    document.getElementById("deleteCategoryId");
+
+                const categoryNameElement =
+                    document.getElementById("categoryName");
+
+                if (!categoryIdInput || !categoryNameElement) {
+                    return;
+                }
+
+                categoryIdInput.value = button.dataset.categoryId ?? "";
+
+                // Use textContent instead of innerHTML to avoid HTML injection.
+                categoryNameElement.textContent =
+                    button.dataset.categoryName ?? "";
+            });
+        }
+    </script>
+}
